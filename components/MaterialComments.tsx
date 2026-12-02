@@ -63,7 +63,14 @@ export default function MaterialComments({ materialId, materials }: { materialId
     {message && <p role="alert">{message}</p>}
     {loading ? <p>댓글을 불러오는 중입니다.</p> : !message && !rows.length && <p>등록된 댓글이 없습니다.</p>}
     {rows.slice(0,limit).map(r=><article key={r.id} className="border-t py-2">
-      <strong>{materialId ? "익명" : materials?.find(m=>m.id===r.material_id)?.title ?? "PPT 자료"}</strong>
+      {materialId ? <strong>익명</strong> : (
+        <a href={`/?ppt=${encodeURIComponent(r.material_id)}`} target="_blank" rel="noopener noreferrer"
+          className="font-bold underline decoration-gray-300 underline-offset-4 hover:decoration-current focus-visible:outline focus-visible:outline-2"
+          title="PPT 미리보기 (새 탭)">
+          {materials?.find(m => m.id === r.material_id)?.title ?? "PPT 자료"}
+          <span className="ml-2 text-xs font-normal">새 탭에서 보기</span>
+        </a>
+      )}
       <small className="ml-2">{new Date(r.created_at).toLocaleDateString("ko-KR")}</small>
       <p className="whitespace-pre-wrap break-all">{r.body}</p>
       {r.admin_reply && <div className="ml-4 mt-3 border-l-2 border-gray-200 pl-3">
