@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getMonthKeywords } from "@/lib/month-keywords";
 import { categoryHref } from "@/lib/library-navigation";
 import type { Category, CategoryGroup, PptMaterial, SiteSettings } from "@/lib/types";
 
@@ -41,10 +42,7 @@ export default function CategoryCardGrid({ categories, materials, group, setting
             group === "month" ? material.secondary_category_id === category.id : material.category_id === category.id
           );
           const materialCount = categoryMaterials.length;
-          const keywords = Array.from(new Map(categoryMaterials.flatMap((material) => material.tags ?? [])
-            .map((tag) => tag.trim().normalize("NFC"))
-            .filter(Boolean)
-            .map((tag) => [tag.toLocaleLowerCase(), tag])).values());
+          const keywords = getMonthKeywords(categoryMaterials);
           const categoryColor = category.column_color || settings.default_column_color;
 
           return (
