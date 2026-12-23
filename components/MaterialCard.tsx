@@ -97,7 +97,7 @@ export default function MaterialCard({ material, settings, imagePriority = false
           {worksheets.length > 0 && <button type="button" disabled={downloading}
             aria-expanded={worksheets.length > 1 ? showWorksheets : undefined}
             onClick={event => { event.stopPropagation(); if (worksheets.length === 1) void downloadWorksheet(0); else setShowWorksheets(value => !value); }}
-            className="mr-auto rounded-md border border-gray-300 bg-white px-2 py-2 text-sm font-bold text-gray-700 disabled:opacity-50">
+            className="rounded-md border border-gray-300 bg-white px-2 py-2 text-sm font-bold text-gray-700 disabled:opacity-50">
             {downloading ? "다운로드 중..." : "활동지 다운로드"}
           </button>}
           {material.is_downloadable && material.file_url ? (
