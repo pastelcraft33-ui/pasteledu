@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import { getWorksheetFiles } from "@/lib/worksheet-utils";
+import { createDownloadFileName, downloadPublicFile } from "@/lib/download-utils";
 import { useEffect, useState } from "react";
 import type { PptMaterial, SiteSettings } from "@/lib/types";
 
@@ -15,6 +17,20 @@ type Props = {
 };
 
 export default function MaterialCard({ material, settings, imagePriority = false, onClick, onDownload }: Props) {
+  const worksheets = getWorksheetFiles(material);
+  const [showWorksheets, setShowWorksheets] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
+  async function downloadWorksheet(index: number) {
+    if (downloading) return;
+    setDownloading(true);
+    setDownloadError("");
+    const file = worksheets[index];
+    try {
+      await downloadPublicFile(file.url, createDownloadFileName(file.fileName, file.url, "pdf"));
+    } catch { setDownloadError("활동지를 다운로드하지 못했습니다. 다시 시도해주세요."); }
+    finally { setDownloading(false); }
+  }
   const [thumbnailState, setThumbnailState] = useState<"loading" | "loaded" | "error">(
     material.thumbnail_url ? "loading" : "error"
   );
@@ -29,7 +45,10 @@ export default function MaterialCard({ material, settings, imagePriority = false
       tabIndex={0}
       onClick={onClick}
       onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") onClick();
+        if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          onClick();
+        }
       }}
       className="flex h-full min-h-0 shrink-0 flex-col overflow-hidden border text-left transition hover:-translate-y-0.5"
       style={{
@@ -74,7 +93,13 @@ export default function MaterialCard({ material, settings, imagePriority = false
             ))}
           </div>
         ) : null}
-        <div className="mt-auto flex min-h-10 flex-row items-end justify-end gap-2 text-sm opacity-70 sm:min-h-11 sm:gap-3">
+        <div className="mt-auto flex min-h-10 flex-row flex-wrap items-end justify-end gap-2 text-sm sm:min-h-11">
+          {worksheets.length > 0 && <button type="button" disabled={downloading}
+            aria-expanded={worksheets.length > 1 ? showWorksheets : undefined}
+            onClick={event => { event.stopPropagation(); if (worksheets.length === 1) void downloadWorksheet(0); else setShowWorksheets(value => !value); }}
+            className="mr-auto rounded-md border border-gray-300 bg-white px-2 py-2 text-sm font-bold text-gray-700 disabled:opacity-50">
+            {downloading ? "다운로드 중..." : "활동지 다운로드"}
+          </button>}
           {material.is_downloadable && material.file_url ? (
             <a
               href={material.file_url}
@@ -84,13 +109,19 @@ export default function MaterialCard({ material, settings, imagePriority = false
                 event.stopPropagation();
                 onDownload();
               }}
-              className="w-fit shrink-0 rounded-md px-3 py-2 text-sm font-bold text-white sm:px-3.5 sm:text-base"
+              className="w-fit shrink-0 rounded-md px-2 py-2 text-sm font-bold text-white"
               style={{ backgroundColor: settings.button_color }}
             >
               PPT 다운로드
             </a>
           ) : null}
         </div>
+        {showWorksheets && worksheets.length > 1 && <div className="flex flex-col gap-1 border-t pt-2">
+          {worksheets.map((file, index) => <button key={`${file.url}-${index}`} type="button" disabled={downloading}
+            className="break-all rounded px-2 py-2 text-left text-sm underline hover:bg-gray-100 disabled:opacity-50"
+            onClick={event => { event.stopPropagation(); void downloadWorksheet(index); }}>{file.fileName}</button>)}
+        </div>}
+        {downloadError && <p role="alert" className="text-sm text-red-700">{downloadError}</p>}
       </div>
     </article>
   );
