@@ -15,7 +15,6 @@ type Props = {
 };
 
 export default function MaterialCard({ material, settings, imagePriority = false, onClick, onDownload }: Props) {
-  const formattedDate = formatDate(material.created_at);
   const [thumbnailState, setThumbnailState] = useState<"loading" | "loaded" | "error">(
     material.thumbnail_url ? "loading" : "error"
   );
@@ -75,8 +74,7 @@ export default function MaterialCard({ material, settings, imagePriority = false
             ))}
           </div>
         ) : null}
-        <div className="mt-auto flex min-h-10 flex-row items-end justify-between gap-2 text-sm opacity-70 sm:min-h-11 sm:gap-3">
-          <time dateTime={material.created_at}>{formattedDate}</time>
+        <div className="mt-auto flex min-h-10 flex-row items-end justify-end gap-2 text-sm opacity-70 sm:min-h-11 sm:gap-3">
           {material.is_downloadable && material.file_url ? (
             <a
               href={material.file_url}
@@ -98,11 +96,3 @@ export default function MaterialCard({ material, settings, imagePriority = false
   );
 }
 
-function formatDate(value: string) {
-  const date = new Date(value);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${year}.${month}.${day}`;
-}
